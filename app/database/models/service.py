@@ -1,9 +1,16 @@
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, Integer, Numeric, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.models.base import Base
+
+
+if TYPE_CHECKING:
+    # Эти импорты используются только для подсказок типов.
+    # Во время запуска приложения они не выполняются.
+    from app.database.models.booking import Booking
 
 
 class Service(Base):
@@ -39,11 +46,8 @@ class Service(Base):
 
     # Цена услуги.
     #
-    # Numeric(10, 2) позволяет хранить:
-    # 1500.00
-    # 2200.50
-    #
-    # Для денег Decimal лучше, чем float.
+    # Numeric используем для денег,
+    # чтобы не было проблем с float.
     price: Mapped[Decimal] = mapped_column(
         Numeric(10, 2),
         nullable=False,
@@ -52,23 +56,25 @@ class Service(Base):
     # Продолжительность услуги в минутах.
     #
     # Например:
-    # 30
-    # 60
-    # 90
+    # 30 минут
+    # 60 минут
+    # 90 минут
     duration_minutes: Mapped[int] = mapped_column(
         Integer,
         nullable=False,
     )
 
     # Активна ли услуга.
-    #
-    # Вместо удаления услуги можно сделать:
-    #
-    # is_active = False
-    #
-    # Тогда старые записи клиентов не сломаются.
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
         nullable=False,
+    )
+
+    # Обратная связь с записями.
+    #
+    # Один Service может присутствовать
+    # во многих Booking.
+    bookings: Mapped[list["Booking"]] = relationship(
+        back_populates="service"
     )
